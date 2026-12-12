@@ -3,7 +3,7 @@ import http from 'node:http';
 import express from 'express';
 import path from 'node:path';
 import fs from 'node:fs';
-import { initSchema, seedCatalogIfEmpty } from './server/db.ts';
+import { initSchema, seedCatalogIfEmpty, db } from './server/db.ts';
 import { apiRouter } from './server/routes/api.ts';
 import { attachWebSocketServer } from './server/ws.ts';
 
@@ -34,6 +34,7 @@ export function createApp() {
       res.setHeader('Access-Control-Allow-Credentials', 'true');
       res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization, X-Requested-With');
       res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, PATCH, DELETE, OPTIONS');
+      res.setHeader('Vary', 'Origin');
     }
     if (req.method === 'OPTIONS') {
       res.status(204).end();
@@ -43,6 +44,20 @@ export function createApp() {
   });
 
   app.use(express.json({ limit: '10mb' }));
+
+  app.get('/health/live', (_req, res) => {
+    res.status(200).json({ status: 'ok' });
+  });
+
+  app.get('/health/ready', (_req, res) => {
+    try {
+      db.prepare('SELECT 1').get();
+      res.status(200).json({ status: 'ready' });
+    } catch {
+      res.status(503).json({ status: 'not_ready' });
+    }
+  });
+
   app.use('/api/v1', apiRouter);
 
   return app;
@@ -76,7 +91,8 @@ async function startServer() {
     }
     if (fs.existsSync(distDir)) {
       app.use(express.static(distDir));
-      app.get('/{*splat}', (_req, res) => {
+      // Express 4 uses '*' rather than the Express 5 '/{*splat}' syntax.
+      app.get('*', (_req, res) => {
         res.sendFile(path.join(distDir, 'index.html'));
       });
     }
@@ -86,9 +102,19 @@ async function startServer() {
   httpServer.listen(port, '0.0.0.0', () => {
     console.log(`Sal7lyy platform running at http://0.0.0.0:${port}`);
   });
+
+  const shutdown = (signal: string) => {
+    console.info(`Received ${signal}; shutting down gracefully.`);
+    httpServer.close(() => {
+      db.close();
+      process.exit(0);
+    });
+    setTimeout(() => process.exit(1), 10_000).unref();
+  };
+  process.once('SIGTERM', () => shutdown('SIGTERM'));
+  process.once('SIGINT', () => shutdown('SIGINT'));
 }
 
-// Only bind listener when executed directly (allows Vitest supertest/app imports without port conflicts)
 const isDirectRun =
   process.argv[1] &&
   (process.argv[1].endsWith('server.ts') || process.argv[1].endsWith('server.js'));
