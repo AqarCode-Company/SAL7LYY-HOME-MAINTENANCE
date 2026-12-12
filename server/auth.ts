@@ -2,7 +2,11 @@ import crypto from 'node:crypto';
 import type { Request, Response, NextFunction } from 'express';
 import { db, uid } from './db.ts';
 
-const JWT_SECRET = process.env.SAL7LYY_JWT_SECRET?.trim() || crypto.randomBytes(32).toString('hex');
+const configuredJwtSecret = process.env.SAL7LYY_JWT_SECRET?.trim();
+if (process.env.NODE_ENV === 'production' && (!configuredJwtSecret || configuredJwtSecret.length < 32)) {
+  throw new Error('SAL7LYY_JWT_SECRET must be configured with at least 32 characters in production.');
+}
+const JWT_SECRET = configuredJwtSecret || crypto.randomBytes(32).toString('hex');
 const ACCESS_TTL_SEC = 15 * 60; // 15 minutes
 const REFRESH_TTL_DAYS = 7;
 
