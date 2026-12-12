@@ -1,69 +1,96 @@
-# Deployment
+# Deployment Guide
+
+## Deployment model
+
+Sal7lyy is a long-running Node.js application that serves the React SPA, REST API, SSE, and WebSocket traffic from the same process. The current implementation owns a SQLite database connection and uses process-local rate-limit and real-time state.
+
+**Do not deploy this configuration as a static-only website or a short-lived serverless function. Do not run multiple replicas against one SQLite file.**
 
 ## Runtime requirements
 
-- Node.js 24 LTS runtime (Node 22.13+ is the minimum supported by this project configuration).
-- Bun for reproducible dependency installation from the committed `bun.lock`.
-- A persistent writable volume mounted at `/app/data` when using SQLite.
-- A reverse proxy or hosting ingress that terminates HTTPS and forwards WebSocket upgrades.
+- Node.js 24 LTS recommended; package engine minimum is 22.13+.
+- Bun 1.x for reproducible installation from `bun.lock`.
+- Durable writable storage mounted at `/app/data` when using SQLite.
+- HTTPS ingress/reverse proxy with WebSocket upgrade support.
+- A stable production secret for `SAL7LYY_JWT_SECRET`.
 
-The application is a long-running Node process. Do not deploy this configuration as a static-only site or a short-lived serverless function: the API owns a SQLite connection and serves WebSocket/SSE traffic.
-
-## Local production verification
+## Build and verify
 
 ```bash
 bun install --frozen-lockfile
 bun run lint
 bun run test
 bun run build
-NODE_ENV=production SAL7LYY_JWT_SECRET="<at-least-32-random-characters>" bun run start
 ```
 
-The production build creates:
+Expected artifacts:
 
-- `dist/` — Vite frontend output.
-- `dist-server/server.js` — bundled Node API entry point.
+- `dist/` — optimized Vite frontend.
+- `dist-server/server.js` — bundled server entry point.
 
-The server exposes:
+Start:
 
-- `GET /health/live` — process liveness.
-- `GET /health/ready` — readiness check including a SQLite query.
+```bash
+NODE_ENV=production \
+SAL7LYY_JWT_SECRET="<stable-secret-at-least-32-characters>" \
+APP_URL="https://your-domain.example" \
+bun run start
+```
+
+The production server serves static frontend assets and API routes from one origin.
 
 ## Docker
-
-Build and run:
 
 ```bash
 docker build -t sal7lyy:local .
 docker run --rm -p 3000:3000 \
-  -e SAL7LYY_JWT_SECRET="<at-least-32-random-characters>" \
+  -e NODE_ENV=production \
+  -e SAL7LYY_JWT_SECRET="<stable-secret-at-least-32-characters>" \
   -e APP_URL="https://your-domain.example" \
   -v sal7lyy-data:/app/data \
   sal7lyy:local
 ```
 
-Use a secret manager for production secrets. Configure `APP_URL` to the exact public origin. Configure a persistent volume for `/app/data`; container-local storage is ephemeral.
+The container declares `/app/data` as a volume. Use durable storage and a tested backup process. Container-local storage is not a backup.
 
-## SQLite limitations
+## Hosting configuration
 
-SQLite is acceptable for a single-instance pilot when the database directory is on durable storage and backups are tested. Do not run multiple application replicas against the same SQLite database file. The current process-local rate limiter, WebSocket rooms, and presence state also do not coordinate between replicas.
+1. Set `NODE_ENV=production`.
+2. Store `SAL7LYY_JWT_SECRET` and any provider credentials in the hosting secret manager.
+3. Set `APP_URL` to the exact public origin.
+4. Configure HTTPS and forward WebSocket upgrades to `/ws`.
+5. Configure health probes:
+   - `GET /health/live` — process liveness.
+   - `GET /health/ready` — database readiness.
+6. Mount durable storage at `/app/data`.
+7. Restrict the Google Maps browser key by production HTTP referrer and enabled APIs.
+8. Configure logs, alerts, retention, backup, and restore procedures.
+
+## SQLite deployment limits
+
+SQLite is suitable for a controlled single-instance pilot when the database is on durable storage and backups are verified. The current rate limiter, WebSocket rooms, and presence maps are also in process memory.
 
 Before horizontal scaling or high-concurrency production use:
 
-1. Migrate to managed PostgreSQL.
-2. Introduce versioned database migrations and a tested rollback/restore procedure.
-3. Move uploads to private object storage.
-4. Add shared pub/sub for real-time fan-out and a distributed rate-limit store.
-5. Run load, concurrency, and recovery tests.
+- Migrate to managed PostgreSQL with versioned migrations.
+- Move uploads to private object storage.
+- Add shared pub/sub for WebSocket/SSE fan-out.
+- Use a distributed rate-limit store.
+- Add background job processing where asynchronous workflows require it.
+- Run concurrency, load, backup, and restore tests.
 
-## Deployment checklist
+## Release checklist
 
-- [ ] Set `NODE_ENV=production`.
-- [ ] Set a stable `SAL7LYY_JWT_SECRET` (32+ characters).
-- [ ] Set exact `APP_URL` and configure HTTPS.
-- [ ] Restrict Google Maps browser key by referrer and enabled APIs.
-- [ ] Mount durable storage at `/app/data` and verify backup/restore.
-- [ ] Configure actual payment, SMS, email, and storage providers before enabling those user journeys.
-- [ ] Configure logs, monitoring, alerting, and retention.
-- [ ] Verify `/health/live`, `/health/ready`, API routes, SPA deep links, and WebSocket upgrade through the ingress.
-- [ ] Confirm staging smoke tests and restore drill before production cutover.
+- [ ] Pull request checks pass.
+- [ ] Production build starts from a clean checkout.
+- [ ] Stable JWT secret configured; no secrets committed.
+- [ ] Correct public origin and HTTPS configured.
+- [ ] Persistent database/upload storage attached.
+- [ ] Backup and restore tested.
+- [ ] Health endpoints pass through the real ingress.
+- [ ] SPA deep links work after refresh.
+- [ ] WebSocket upgrade works through the ingress.
+- [ ] Payment, SMS, email, and storage features are enabled only if their real providers are integrated and tested.
+- [ ] Monitoring, alerting, and rollback procedure are ready.
+
+See [Operations Runbook](operations/runbook.md) for operational checks and recovery guidance.
