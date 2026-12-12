@@ -16,13 +16,11 @@ export function createApp() {
   const app = express();
   app.set('trust proxy', 1);
 
-  // Baseline security headers (avoid X-Frame-Options so AI Studio preview iframe works)
   app.use((req, res, next) => {
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
     res.setHeader('Permissions-Policy', 'geolocation=(self)');
 
-    // Scoped CORS for configured APP_URL / localhost
     const origin = req.headers.origin;
     const allowedOrigins = [
       process.env.APP_URL,
@@ -59,14 +57,13 @@ export function createApp() {
   });
 
   app.use('/api/v1', apiRouter);
-
   return app;
 }
 
 async function startServer() {
   const app = createApp();
   const httpServer = http.createServer(app);
-  attachWebSocketServer(httpServer);
+  const webSocketServer = attachWebSocketServer(httpServer);
 
   const isProd = process.env.NODE_ENV === 'production';
 
@@ -86,15 +83,11 @@ async function startServer() {
   } else {
     const distDir = path.resolve(process.cwd(), 'dist');
     const publicDir = path.resolve(process.cwd(), 'public');
-    if (fs.existsSync(publicDir)) {
-      app.use(express.static(publicDir));
-    }
+    if (fs.existsSync(publicDir)) app.use(express.static(publicDir));
     if (fs.existsSync(distDir)) {
       app.use(express.static(distDir));
       // Express 4 uses '*' rather than the Express 5 '/{*splat}' syntax.
-      app.get('*', (_req, res) => {
-        res.sendFile(path.join(distDir, 'index.html'));
-      });
+      app.get('*', (_req, res) => res.sendFile(path.join(distDir, 'index.html')));
     }
   }
 
@@ -103,8 +96,12 @@ async function startServer() {
     console.log(`Sal7lyy platform running at http://0.0.0.0:${port}`);
   });
 
+  let shuttingDown = false;
   const shutdown = (signal: string) => {
+    if (shuttingDown) return;
+    shuttingDown = true;
     console.info(`Received ${signal}; shutting down gracefully.`);
+    for (const client of webSocketServer.clients) client.terminate();
     httpServer.close(() => {
       db.close();
       process.exit(0);
