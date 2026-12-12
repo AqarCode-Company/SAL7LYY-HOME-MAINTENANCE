@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useAuth } from '../contexts/AuthContext';
+import { markAlertSeen, notifyRealtimeEvent } from '../lib/alerts';
 import type { ChatChannelSummary, ChatMessage, OnlineParticipant } from '../types/domain';
 
 export type WsConnectionState = 'disconnected' | 'connecting' | 'connected' | 'reconnecting';
 
 export function useLiveChat(enabled: boolean) {
-  const { user, accessToken, apiFetch } = useAuth();
+  const { user, accessToken, apiFetch, pushToast } = useAuth();
   const [channels, setChannels] = useState<ChatChannelSummary[]>([]);
   const [activeChannelId, setActiveChannelId] = useState<string | null>(null);
   const [messagesByChannel, setMessagesByChannel] = useState<Record<string, ChatMessage[]>>({});
@@ -180,8 +181,31 @@ export function useLiveChat(enabled: boolean) {
           });
 
           const isCurrentOpen = enabledRef.current && activeChannelRef.current === chId;
-          if (!isCurrentOpen && incoming.sender_id !== user.id) {
-            setUnreadByChannel((prev) => ({ ...prev, [chId]: (prev[chId] || 0) + 1 }));
+          const isTabFocused =
+            typeof document !== 'undefined' && document.visibilityState === 'visible' && document.hasFocus();
+          if (incoming.sender_id !== user.id) {
+            if (!isCurrentOpen) {
+              setUnreadByChannel((prev) => ({ ...prev, [chId]: (prev[chId] || 0) + 1 }));
+            }
+            if (!isCurrentOpen || !isTabFocused) {
+              const isAr = typeof document !== 'undefined' && document.documentElement.lang === 'ar';
+              const title = isAr
+                ? `رسالة جديدة من ${incoming.sender_name}`
+                : `New message from ${incoming.sender_name}`;
+              notifyRealtimeEvent({
+                dedupKey: `chat:${incoming.id}`,
+                kind: 'chat',
+                title,
+                body: incoming.body.slice(0, 140),
+                tag: `chat:${chId}`,
+                onClick: () => {
+                  window.dispatchEvent(new CustomEvent('sal7lyy:open-chat', { detail: { channelId: chId } }));
+                },
+              });
+              if (!isCurrentOpen && markAlertSeen(`chat-toast:${incoming.id}`)) {
+                pushToast('info', `${title}: ${incoming.body.slice(0, 60)}`);
+              }
+            }
           }
         }
       };
@@ -217,7 +241,7 @@ export function useLiveChat(enabled: boolean) {
         wsRef.current = null;
       }
     };
-  }, [accessToken, user, loadChannels, syncHistory]);
+  }, [accessToken, user, loadChannels, syncHistory, pushToast]);
 
   // Ensure active channel gets joined & synced when activeChannelId resolves
   useEffect(() => {

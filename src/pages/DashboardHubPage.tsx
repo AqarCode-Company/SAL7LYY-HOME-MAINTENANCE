@@ -32,6 +32,8 @@ import { AdminDashboardPage } from './AdminDashboardPage';
 import { CustomerPortalPage } from './CustomerPortalPage';
 import { TechnicianPortalPage } from './TechnicianPortalPage';
 import { LoadingSkeleton } from '../components/ui/FeedbackStates';
+import { Button, Input, SelectDropdown } from '../components/ui/Primitives';
+import { RealtimeAlertBar } from '../components/ui/RealtimeAlertBar';
 import { AnimatedCounter, EASE_OUT_EXPO, SPRING_SNAPPY, SpotlightCard, StaggerGroup, StaggerItem } from '../components/ui/MotionPrimitives';
 
 const CoverageMap = lazy(() =>
@@ -56,6 +58,7 @@ export function DashboardHubPage() {
   const [areas, setAreas] = useState<CoverageArea[]>([]);
   const [selectedBranchId, setSelectedBranchId] = useState('br-asyut');
   const [catalogSearch, setCatalogSearch] = useState('');
+  const [catalogCatFilter, setCatalogCatFilter] = useState('all');
 
   // First-run SuperAdmin inline claim support
   const [adminClaimed, setAdminClaimed] = useState(true);
@@ -123,14 +126,15 @@ export function DashboardHubPage() {
   const activeAreas = areas.filter((a) => a.status === 'active').length;
 
   const filteredServices = services.filter((s) => {
+    const matchCat = catalogCatFilter === 'all' || s.category_id === catalogCatFilter;
     const q = catalogSearch.trim().toLowerCase();
-    if (!q) return true;
-    return (
+    const matchQ =
+      !q ||
       s.name_ar.toLowerCase().includes(q) ||
       s.name_en.toLowerCase().includes(q) ||
       s.description_ar.toLowerCase().includes(q) ||
-      s.description_en.toLowerCase().includes(q)
-    );
+      s.description_en.toLowerCase().includes(q);
+    return matchCat && matchQ;
   });
 
   const navItems: Array<{ id: HubTab; label: string; icon: typeof LayoutDashboard }> = [
@@ -220,14 +224,15 @@ export function DashboardHubPage() {
             <Plus className="w-4 h-4" />
             <span>{lang === 'ar' ? 'طلب صيانة جديد' : 'Book Maintenance'}</span>
           </Link>
-          <button
+          <Button
             type="button"
+            variant="outline"
+            size="md"
+            icon={MessageCircle}
             onClick={() => window.dispatchEvent(new CustomEvent('sal7lyy:open-chat'))}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-lg border border-neutral-200 dark:border-neutral-700 hover:border-[#fedd16] text-xs font-bold transition-colors whitespace-nowrap"
           >
-            <MessageCircle className="w-4 h-4 text-[#eab308]" />
-            <span>{lang === 'ar' ? 'فتح المحادثة المباشرة' : 'Open Live Chat'}</span>
-          </button>
+            {lang === 'ar' ? 'فتح المحادثة المباشرة' : 'Open Live Chat'}
+          </Button>
           {!user ? (
             <Link
               to="/login"
@@ -238,6 +243,11 @@ export function DashboardHubPage() {
             </Link>
           ) : null}
         </div>
+      </div>
+
+      {/* Real-Time Push Notification & Alert Sound Control Bar */}
+      <div className="mb-6">
+        <RealtimeAlertBar compact />
       </div>
 
       {/* First-run Admin Claim Banner inside Dashboard */}
@@ -256,13 +266,14 @@ export function DashboardHubPage() {
               </div>
             </div>
           </div>
-          <button
+          <Button
             type="button"
+            variant="secondary"
+            size="md"
             onClick={() => setShowClaimModal((v) => !v)}
-            className="px-4 py-2 rounded-lg bg-neutral-950 dark:bg-[#fedd16] text-white dark:text-black text-xs font-bold whitespace-nowrap shrink-0"
           >
             {lang === 'ar' ? 'تفعيل مدير النظام الآن' : 'Claim Super Admin'}
-          </button>
+          </Button>
         </div>
       )}
 
@@ -277,44 +288,40 @@ export function DashboardHubPage() {
             className="mb-6 overflow-hidden"
           >
             <div className="p-5 rounded-xl border border-[#fedd16] bg-white dark:bg-neutral-900 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end">
-              <input
+              <Input
                 type="text"
                 required
                 value={claimName}
                 onChange={(e) => setClaimName(e.target.value)}
                 placeholder={lang === 'ar' ? 'اسم المدير' : 'Admin Full Name'}
-                className="h-10 px-3 rounded-lg border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-950 text-xs"
+                className="!h-10 text-xs"
               />
-              <input
+              <Input
                 type="tel"
                 required
                 value={claimPhone}
                 onChange={(e) => setClaimPhone(e.target.value)}
                 placeholder="01xxxxxxxxx"
-                className="h-10 px-3 rounded-lg border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-950 text-xs font-mono-tabular"
+                className="!h-10 text-xs font-mono-tabular"
               />
-              <input
+              <Input
                 type="email"
                 value={claimEmail}
                 onChange={(e) => setClaimEmail(e.target.value)}
                 placeholder="admin@sal7lyy.net"
-                className="h-10 px-3 rounded-lg border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-950 text-xs"
+                className="!h-10 text-xs"
               />
-              <input
+              <Input
                 type="password"
                 required
                 value={claimPassword}
                 onChange={(e) => setClaimPassword(e.target.value)}
                 placeholder={lang === 'ar' ? 'كلمة المرور (8+ أحرف)' : 'Password (8+ chars)'}
-                className="h-10 px-3 rounded-lg border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-950 text-xs"
+                className="!h-10 text-xs"
               />
-              <button
-                type="submit"
-                disabled={claiming}
-                className="h-10 px-4 rounded-lg bg-[#fedd16] hover:bg-[#e5c60d] text-black text-xs font-bold"
-              >
-                {claiming ? '...' : lang === 'ar' ? 'تفعيل ودخول' : 'Activate Console'}
-              </button>
+              <Button type="submit" size="md" loading={claiming} fullWidth>
+                {lang === 'ar' ? 'تفعيل ودخول' : 'Activate Console'}
+              </Button>
             </div>
           </motion.form>
         )}
@@ -477,19 +484,35 @@ export function DashboardHubPage() {
             {hubTab === 'catalog' && (
               <div className="space-y-4">
                 <div className="flex flex-wrap items-center justify-between gap-3">
-                  <div className="relative w-full sm:w-80">
-                    <Search className="w-4 h-4 text-neutral-400 absolute top-1/2 -translate-y-1/2 start-3" />
-                    <input
-                      type="search"
-                      value={catalogSearch}
-                      onChange={(e) => setCatalogSearch(e.target.value)}
-                      placeholder={lang === 'ar' ? 'ابحث في الخدمات والأسعار...' : 'Search services & pricing...'}
-                      className="w-full h-10 ps-9 pe-3 rounded-lg border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-900 text-sm"
+                  <div className="flex flex-wrap items-center gap-3 flex-1 min-w-0">
+                    <div className="w-full sm:w-72">
+                      <Input
+                        type="search"
+                        icon={Search}
+                        value={catalogSearch}
+                        onChange={(e) => setCatalogSearch(e.target.value)}
+                        placeholder={lang === 'ar' ? 'ابحث في الخدمات والأسعار...' : 'Search services & pricing...'}
+                        className="!h-10"
+                      />
+                    </div>
+                    <SelectDropdown
+                      size="md"
+                      value={catalogCatFilter}
+                      onChange={setCatalogCatFilter}
+                      label={lang === 'ar' ? 'التخصص' : 'Category'}
+                      options={[
+                        { value: 'all', label: lang === 'ar' ? 'كل التخصصات' : 'All Trades', badge: services.length },
+                        ...categories.map((c) => ({
+                          value: c.id,
+                          label: pick(c.name_ar, c.name_en),
+                        })),
+                      ]}
+                      className="!h-10"
                     />
                   </div>
                   <Link
                     to="/services"
-                    className="text-xs font-bold hover:underline"
+                    className="text-xs font-bold hover:underline whitespace-nowrap shrink-0"
                   >
                     {lang === 'ar' ? 'عرض الكتالوج الكامل' : 'Open Full Catalog'}
                   </Link>

@@ -327,6 +327,45 @@ describe('Sal7lyy End-to-End Marketplace, Reviews & WebSocket Chat Lifecycle', (
     expect(historyRes.messages.length).toBe(1);
     expect(historyRes.messages[0].body).toContain('4412');
 
+    // Verify Admin persistent notifications & overview KPIs
+    const adminNotifs = await fetch(`${baseUrl}/api/v1/notifications`, {
+      headers: { Authorization: `Bearer ${adminToken}` },
+    }).then((r) => r.json());
+    expect(adminNotifs.notifications.length).toBeGreaterThanOrEqual(1);
+
+    const overviewRes = await fetch(`${baseUrl}/api/v1/admin/overview`, {
+      headers: { Authorization: `Bearer ${adminToken}` },
+    }).then((r) => r.json());
+    expect(overviewRes.kpis.totalReviews).toBe(1);
+    expect(overviewRes.kpis.avgRating).toBe(5);
+    expect(typeof overviewRes.kpis.urgentPending).toBe('number');
+
+    // Verify Admin service catalog toggle + admin invoice settlement
+    const adminSvcs = await fetch(`${baseUrl}/api/v1/admin/services`, {
+      headers: { Authorization: `Bearer ${adminToken}` },
+    }).then((r) => r.json());
+    const targetSvcId = adminSvcs.services[0].id as string;
+
+    const toggleOff = await fetch(`${baseUrl}/api/v1/admin/services/${targetSvcId}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${adminToken}` },
+      body: JSON.stringify({ isActive: false }),
+    });
+    expect(toggleOff.status).toBe(200);
+
+    const afterToggle = await fetch(`${baseUrl}/api/v1/admin/services`, {
+      headers: { Authorization: `Bearer ${adminToken}` },
+    }).then((r) => r.json());
+    const toggledSvc = afterToggle.services.find((s: { id: string }) => s.id === targetSvcId);
+    expect(toggledSvc.is_active).toBe(0);
+
+    const adminInvPatch = await fetch(`${baseUrl}/api/v1/admin/invoices/${invRes.invoices[0].id}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${adminToken}` },
+      body: JSON.stringify({ status: 'paid', method: 'cash' }),
+    });
+    expect(adminInvPatch.status).toBe(200);
+
     custWs.close();
     techWs.close();
     adminWs.close();

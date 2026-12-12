@@ -20,6 +20,7 @@ import { EmptyState, LoadingSkeleton } from '../components/ui/FeedbackStates';
 import { Button, ImageLightbox, Input, ScrollTabs, StarRatingDisplay, Switch, Tooltip } from '../components/ui/Primitives';
 import { AnimatedCounter, EASE_OUT_EXPO, SpotlightCard } from '../components/ui/MotionPrimitives';
 import { LiveChatPanel } from '../components/ui/LiveChatWidget';
+import { RealtimeAlertBar } from '../components/ui/RealtimeAlertBar';
 
 type TechTab = 'jobs' | 'reviews' | 'chat';
 
@@ -229,19 +230,22 @@ export function TechnicianPortalPage() {
               </div>
             </Tooltip>
           )}
-          <button
+          <Button
             type="button"
+            variant="outline"
+            size="sm"
+            icon={LogOut}
             onClick={() => {
               logout();
               navigate('/');
             }}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-neutral-200 dark:border-neutral-700 text-xs font-semibold"
           >
-            <LogOut className="w-3.5 h-3.5" />
-            <span>{lang === 'ar' ? 'خروج' : 'Sign Out'}</span>
-          </button>
+            {lang === 'ar' ? 'خروج' : 'Sign Out'}
+          </Button>
         </div>
       </div>
+
+      <RealtimeAlertBar compact />
 
       {profile && profile.technician.approval_status !== 'approved' && (
         <div className="p-4 rounded-xl border border-amber-300 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/30 text-sm text-amber-900 dark:text-amber-200">

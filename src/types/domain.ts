@@ -61,6 +61,7 @@ export interface ServiceItem {
   estimated_minutes: number;
   warranty_days: number;
   supports_commercial: number;
+  is_active?: number;
 }
 
 export interface Branch {

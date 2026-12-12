@@ -1,17 +1,19 @@
 import { useState } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion, useMotionValueEvent, useScroll } from 'motion/react';
-import { Bell, ChevronDown, Globe, LayoutDashboard, LogOut, Menu, Monitor, Moon, Plus, Sun, User, X } from 'lucide-react';
+import { Bell, BellRing, ChevronDown, Globe, LayoutDashboard, LogOut, Menu, Monitor, Moon, Plus, Sun, User, Volume2, VolumeX, X } from 'lucide-react';
 import { useTheme } from '../../contexts/ThemeContext';
 import { useI18n } from '../../contexts/I18nContext';
 import { useAuth } from '../../contexts/AuthContext';
+import { playAlertSound, useAlertPrefs } from '../../lib/alerts';
 import { Dropdown, DropdownDivider, DropdownItem, Tooltip } from './Primitives';
 import { EASE_OUT_EXPO, SPRING_SNAPPY } from './MotionPrimitives';
 
 export function AppHeader() {
   const { preference, cycleTheme } = useTheme();
   const { lang, toggleLang, t, pick } = useI18n();
-  const { user, notifications, unreadCount, markAllNotificationsRead, logout } = useAuth();
+  const { user, notifications, unreadCount, markAllNotificationsRead, logout, pushToast } = useAuth();
+  const { prefs, permission, updatePrefs, enableBrowserPush } = useAlertPrefs();
   const navigate = useNavigate();
 
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -193,18 +195,70 @@ export function AppHeader() {
             >
               {(close) => (
                 <div>
-                  <div className="flex items-center justify-between pb-2 mb-2 border-b border-neutral-200 dark:border-neutral-800 px-1">
+                  <div className="flex items-center justify-between gap-2 pb-2 mb-2 border-b border-neutral-200 dark:border-neutral-800 px-1">
                     <span className="text-xs font-bold text-neutral-900 dark:text-neutral-100">
-                      {lang === 'ar' ? 'الإشعارات' : 'Notifications'}
+                      {lang === 'ar' ? 'الإشعارات والتنبيهات' : 'Notifications & Alerts'}
                     </span>
+                    <div className="flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const next = !prefs.soundEnabled;
+                          updatePrefs({ soundEnabled: next });
+                          if (next) playAlertSound('chat', true);
+                        }}
+                        title={lang === 'ar' ? 'تفعيل أو كتم صوت التنبيهات' : 'Toggle alert sounds'}
+                        className={`p-1 rounded-md border text-[11px] transition-colors ${
+                          prefs.soundEnabled
+                            ? 'border-[#fedd16] bg-[#fedd16]/15 text-neutral-900 dark:text-[#fedd16]'
+                            : 'border-neutral-200 dark:border-neutral-700 text-neutral-400'
+                        }`}
+                      >
+                        {prefs.soundEnabled ? <Volume2 className="w-3.5 h-3.5" /> : <VolumeX className="w-3.5 h-3.5" />}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={markAllNotificationsRead}
+                        className="text-[11px] text-neutral-600 dark:text-neutral-400 hover:underline whitespace-nowrap"
+                      >
+                        {lang === 'ar' ? 'قراءة الكل' : 'Mark read'}
+                      </button>
+                    </div>
+                  </div>
+                  {permission !== 'unsupported' && permission !== 'granted' && (
                     <button
                       type="button"
-                      onClick={markAllNotificationsRead}
-                      className="text-xs text-neutral-600 dark:text-neutral-400 hover:underline"
+                      onClick={async () => {
+                        const res = await enableBrowserPush();
+                        if (res === 'granted') {
+                          playAlertSound('dispatch', true);
+                          pushToast(
+                            'success',
+                            lang === 'ar' ? 'تم تفعيل إشعارات المتصفح الفورية' : 'Browser push notifications enabled'
+                          );
+                        } else if (res === 'denied') {
+                          pushToast(
+                            'error',
+                            lang === 'ar'
+                              ? 'تم حظر الإشعارات من إعدادات المتصفح'
+                              : 'Notifications are blocked in browser site settings'
+                          );
+                        }
+                      }}
+                      className="w-full mb-2 px-2.5 py-2 rounded-lg bg-[#fedd16]/20 hover:bg-[#fedd16]/30 border border-[#fedd16]/50 text-xs font-bold text-neutral-900 dark:text-[#fedd16] flex items-center justify-center gap-1.5 transition-colors"
                     >
-                      {lang === 'ar' ? 'تحديد الكل كمقروء' : 'Mark all read'}
+                      <BellRing className="w-3.5 h-3.5 shrink-0" />
+                      <span>
+                        {permission === 'denied'
+                          ? lang === 'ar'
+                            ? 'الإشعارات محظورة من المتصفح'
+                            : 'Push Blocked in Browser Settings'
+                          : lang === 'ar'
+                            ? 'تفعيل إشعارات سطح المكتب والصوت'
+                            : 'Enable Desktop Push Alerts'}
+                      </span>
                     </button>
-                  </div>
+                  )}
                   <div className="max-h-64 overflow-y-auto space-y-1.5">
                     {notifications.length === 0 ? (
                       <p className="text-xs text-neutral-500 py-4 text-center">

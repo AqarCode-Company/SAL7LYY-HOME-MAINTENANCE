@@ -1,5 +1,6 @@
 import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import type { AuthUser, NotificationItem } from '../types/domain';
+import { initAudioUnlock, notifyRealtimeEvent } from '../lib/alerts';
 
 export interface ToastMessage {
   id: string;
@@ -11,6 +12,7 @@ interface AuthContextValue {
   user: AuthUser | null;
   accessToken: string | null;
   loading: boolean;
+  sseConnected: boolean;
   notifications: NotificationItem[];
   unreadCount: number;
   toasts: ToastMessage[];
@@ -29,9 +31,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<AuthUser | null>(null);
   const [accessToken, setAccessToken] = useState<string | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
+  const [sseConnected, setSseConnected] = useState<boolean>(false);
   const [notifications, setNotifications] = useState<NotificationItem[]>([]);
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
   const tokenRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    initAudioUnlock();
+  }, []);
 
   useEffect(() => {
     tokenRef.current = accessToken;
@@ -138,25 +145,100 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if (!accessToken) {
       setNotifications([]);
+      setSseConnected(false);
       return;
     }
     refreshNotifications();
 
     const es = new EventSource(`/api/v1/events?token=${encodeURIComponent(accessToken)}`);
-    es.addEventListener('notification', () => {
-      refreshNotifications();
+
+    es.addEventListener('connected', () => {
+      setSseConnected(true);
     });
+
+    es.onerror = () => {
+      setSseConnected(false);
+    };
+
+    es.addEventListener('notification', (evt: MessageEvent) => {
+      refreshNotifications();
+      try {
+        const data = JSON.parse(String(evt.data)) as {
+          id?: string;
+          titleAr?: string;
+          titleEn?: string;
+          bodyAr?: string;
+          bodyEn?: string;
+          link?: string | null;
+        };
+        const isAr = document.documentElement.lang === 'ar';
+        const title = (isAr ? data.titleAr : data.titleEn) || data.titleEn || data.titleAr || '';
+        const body = (isAr ? data.bodyAr : data.bodyEn) || data.bodyEn || data.bodyAr || '';
+        if (title) {
+          notifyRealtimeEvent({
+            dedupKey: `ntf:${data.id || Date.now()}`,
+            kind: 'dispatch',
+            title,
+            body,
+            tag: `ntf:${data.id || 'update'}`,
+            onClick: () => {
+              if (data.link) window.location.assign(data.link);
+            },
+          });
+          pushToast('info', title);
+        }
+      } catch {
+        // ignore parse issues
+      }
+    });
+
     es.addEventListener('request_updated', () => {
       window.dispatchEvent(new CustomEvent('sal7lyy:realtime'));
     });
-    es.addEventListener('request_created', () => {
+
+    es.addEventListener('request_created', (evt: MessageEvent) => {
+      refreshNotifications();
       window.dispatchEvent(new CustomEvent('sal7lyy:realtime'));
+      try {
+        const data = JSON.parse(String(evt.data)) as {
+          id?: string;
+          referenceCode?: string;
+          governorate?: string;
+          city?: string;
+          urgency?: 'urgent' | 'standard';
+          categoryNameAr?: string;
+          categoryNameEn?: string;
+          customerName?: string;
+        };
+        const isAr = document.documentElement.lang === 'ar';
+        const isUrgent = data.urgency === 'urgent';
+        const cat = isAr ? data.categoryNameAr : data.categoryNameEn;
+        const title = isAr
+          ? `${isUrgent ? 'طلب عاجل جديد: ' : 'طلب صيانة وارد: '}${data.referenceCode || ''}`
+          : `${isUrgent ? 'URGENT Dispatch Order: ' : 'Incoming Dispatch Order: '}${data.referenceCode || ''}`;
+        const body = [cat, data.governorate, data.city, data.customerName].filter(Boolean).join(' · ');
+
+        notifyRealtimeEvent({
+          dedupKey: `dispatch:${data.id || data.referenceCode || Date.now()}`,
+          kind: isUrgent ? 'urgent' : 'dispatch',
+          title,
+          body,
+          tag: `dispatch:${data.id || 'new'}`,
+          onClick: () => {
+            window.location.assign('/admin?section=requests');
+          },
+        });
+        pushToast('info', `${title}${body ? ` — ${body}` : ''}`);
+      } catch {
+        // ignore parse issues
+      }
     });
 
     return () => {
+      setSseConnected(false);
       es.close();
     };
-  }, [accessToken, refreshNotifications]);
+  }, [accessToken, refreshNotifications, pushToast]);
 
   const logout = useCallback(async () => {
     try {
@@ -168,6 +250,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setAccessToken(null);
     setUser(null);
     setNotifications([]);
+    setSseConnected(false);
   }, []);
 
   const unreadCount = notifications.filter((n) => !n.is_read).length;
@@ -178,6 +261,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         user,
         accessToken,
         loading,
+        sseConnected,
         notifications,
         unreadCount,
         toasts,

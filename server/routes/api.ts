@@ -575,7 +575,9 @@ apiRouter.post('/requests', requireAuth, (req: AuthedRequest, res) => {
     return;
   }
 
-  const cat = db.prepare(`SELECT id, name_ar, name_en FROM service_categories WHERE id = ?`).get(String(categoryId));
+  const cat = db.prepare(`SELECT id, name_ar, name_en FROM service_categories WHERE id = ?`).get(String(categoryId)) as
+    | { id: string; name_ar: string; name_en: string }
+    | undefined;
   if (!cat) {
     res.status(400).json({ error: 'Invalid service category.' });
     return;
@@ -657,15 +659,48 @@ apiRouter.post('/requests', requireAuth, (req: AuthedRequest, res) => {
     '/my-requests'
   );
 
+  const normalizedUrgency = urgency === 'urgent' ? 'urgent' : 'standard';
+  const normalizedProperty = propertyType === 'commercial' ? 'commercial' : 'residential';
   const admins = db
-    .prepare(`SELECT id FROM users WHERE role IN ('SuperAdmin','OperationsManager','Dispatcher')`)
+    .prepare(
+      `SELECT id FROM users WHERE is_active = 1 AND role IN ('SuperAdmin','OperationsManager','Dispatcher','BranchManager','CustomerSupport')`
+    )
     .all() as { id: string }[];
+
+  const ntfStmt = db.prepare(
+    `INSERT INTO notifications (id, user_id, title_ar, title_en, body_ar, body_en, link, is_read, created_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, 0, ?)`
+  );
+  for (const a of admins) {
+    ntfStmt.run(
+      uid('ntf'),
+      a.id,
+      `${normalizedUrgency === 'urgent' ? 'طلب عاجل ' : 'طلب صيانة جديد '}${referenceCode}`,
+      `${normalizedUrgency === 'urgent' ? 'URGENT Dispatch ' : 'New Dispatch Order '}${referenceCode}`,
+      `${cat.name_ar} — ${String(governorate)} (${String(city)}) · ${req.user!.fullName}`,
+      `${cat.name_en} — ${String(governorate)} (${String(city)}) · ${req.user!.fullName}`,
+      '/admin?section=requests',
+      now
+    );
+  }
+
   broadcastToUsers(
     admins.map((a) => a.id),
     'request_created',
-    { id, referenceCode, governorate, createdAt: now }
+    {
+      id,
+      referenceCode,
+      governorate: String(governorate),
+      city: String(city),
+      urgency: normalizedUrgency,
+      propertyType: normalizedProperty,
+      categoryNameAr: cat.name_ar,
+      categoryNameEn: cat.name_en,
+      customerName: req.user!.fullName,
+      createdAt: now,
+    }
   );
-  logAudit(req.user!.id, req.user!.role, 'REQUEST_CREATED', 'maintenance_request', id, { referenceCode });
+  logAudit(req.user!.id, req.user!.role, 'REQUEST_CREATED', 'maintenance_request', id, { referenceCode, urgency: normalizedUrgency });
 
   res.status(201).json({ id, referenceCode, status: 'submitted', pricingMode });
 });
@@ -1566,10 +1601,20 @@ apiRouter.get('/admin/overview', requireAuth, requireRole(...ADMIN_ROLES), (_req
     )
     .all();
 
+  const urgentPending = (
+    db
+      .prepare(`SELECT COUNT(*) as c FROM maintenance_requests WHERE urgency = 'urgent' AND status IN ('submitted','pending_review','waiting_quotation','waiting_approval')`)
+      .get() as { c: number }
+  ).c;
+  const revStats = db
+    .prepare(`SELECT COUNT(*) as totalReviews, COALESCE(ROUND(AVG(rating), 2), 0) as avgRating FROM technician_reviews`)
+    .get() as { totalReviews: number; avgRating: number };
+
   res.json({
     kpis: {
       totalRequests,
       pendingRequests,
+      urgentPending,
       activeJobs,
       completedJobs,
       cancelledJobs,
@@ -1578,6 +1623,8 @@ apiRouter.get('/admin/overview', requireAuth, requireRole(...ADMIN_ROLES), (_req
       totalCustomers,
       approvedTechs,
       pendingTechs,
+      totalReviews: revStats.totalReviews,
+      avgRating: revStats.avgRating,
     },
     byCategory,
     byBranch,
@@ -1672,6 +1719,43 @@ apiRouter.get('/admin/finance', requireAuth, requireRole(...ADMIN_ROLES), (_req,
   res.json({ invoices, payments });
 });
 
+apiRouter.patch('/admin/invoices/:id', requireAuth, requireRole(...ADMIN_ROLES), (req: AuthedRequest, res) => {
+  const { status, method } = req.body as { status?: string; method?: string };
+  if (!status || !['paid', 'void'].includes(status)) {
+    res.status(400).json({ error: 'Invalid invoice status' });
+    return;
+  }
+  const inv = db.prepare(`SELECT * FROM invoices WHERE id = ?`).get(req.params.id) as
+    | { id: string; invoice_number: string; total_egp: number; status: string }
+    | undefined;
+  if (!inv) {
+    res.status(404).json({ error: 'Invoice not found' });
+    return;
+  }
+
+  const now = new Date().toISOString();
+  db.exec('BEGIN');
+  try {
+    if (status === 'paid' && inv.status !== 'paid') {
+      const payMethod = method === 'bank_transfer' || method === 'card' || method === 'wallet' ? method : 'cash';
+      db.prepare(
+        `INSERT INTO payments (id, invoice_id, idempotency_key, method, provider, provider_ref, amount_egp, status, created_at, confirmed_at)
+         VALUES (?, ?, ?, ?, 'admin_settled', ?, ?, 'confirmed', ?, ?)`
+      ).run(uid('pay'), inv.id, uid('adm-pay'), payMethod, `ADMIN-${inv.invoice_number}`, inv.total_egp, now, now);
+      db.prepare(`UPDATE invoices SET status = 'paid', paid_at = ? WHERE id = ?`).run(now, inv.id);
+    } else {
+      db.prepare(`UPDATE invoices SET status = ? WHERE id = ?`).run(status, inv.id);
+    }
+    db.exec('COMMIT');
+  } catch (err) {
+    db.exec('ROLLBACK');
+    throw err;
+  }
+
+  logAudit(req.user!.id, req.user!.role, 'INVOICE_STATUS_UPDATED', 'invoice', inv.id, { status });
+  res.json({ updated: true, status });
+});
+
 apiRouter.get('/admin/warranties', requireAuth, requireRole(...ADMIN_ROLES), (_req, res) => {
   const warranties = db
     .prepare(
@@ -1733,6 +1817,18 @@ apiRouter.patch('/admin/academy-enrollments/:id', requireAuth, requireRole(...AD
   res.json({ updated: true });
 });
 
+apiRouter.get('/admin/services', requireAuth, requireRole(...ADMIN_ROLES), (_req, res) => {
+  const services = db
+    .prepare(
+      `SELECT s.*, c.slug AS category_slug, c.name_ar AS category_name_ar, c.name_en AS category_name_en
+       FROM services s
+       JOIN service_categories c ON c.id = s.category_id
+       ORDER BY c.sort_order ASC, s.base_price_egp ASC`
+    )
+    .all();
+  res.json({ services });
+});
+
 apiRouter.post('/admin/services', requireAuth, requireRole(...ADMIN_ROLES), (req: AuthedRequest, res) => {
   const { categoryId, nameAr, nameEn, descriptionAr, descriptionEn, basePriceEgp, estimatedMinutes } =
     req.body as Record<string, string | number>;
@@ -1758,6 +1854,27 @@ apiRouter.post('/admin/services', requireAuth, requireRole(...ADMIN_ROLES), (req
   );
   logAudit(req.user!.id, req.user!.role, 'SERVICE_CREATED', 'service', id);
   res.status(201).json({ id, slug });
+});
+
+apiRouter.patch('/admin/services/:id', requireAuth, requireRole(...ADMIN_ROLES), (req: AuthedRequest, res) => {
+  const { basePriceEgp, isActive } = req.body as { basePriceEgp?: number; isActive?: boolean };
+  const svc = db.prepare(`SELECT id FROM services WHERE id = ?`).get(req.params.id);
+  if (!svc) {
+    res.status(404).json({ error: 'Service not found' });
+    return;
+  }
+  db.prepare(
+    `UPDATE services
+     SET base_price_egp = COALESCE(?, base_price_egp),
+         is_active = COALESCE(?, is_active)
+     WHERE id = ?`
+  ).run(
+    basePriceEgp != null && Number(basePriceEgp) > 0 ? Number(basePriceEgp) : null,
+    isActive === undefined ? null : isActive ? 1 : 0,
+    req.params.id
+  );
+  logAudit(req.user!.id, req.user!.role, 'SERVICE_UPDATED', 'service', String(req.params.id), { basePriceEgp, isActive });
+  res.json({ updated: true });
 });
 
 apiRouter.patch('/admin/coverage/:id', requireAuth, requireRole(...ADMIN_ROLES), (req: AuthedRequest, res) => {
