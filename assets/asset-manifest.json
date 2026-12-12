@@ -1,0 +1,115 @@
+{
+  "brand": "Sal7lyy (صلحلي)",
+  "source": "https://sal7lyy.net/",
+  "verifiedDate": "2026-12-12",
+  "assets": [
+    {
+      "id": "brand-logo-primary",
+      "category": "brand/logos",
+      "path": "/assets/brand/logos/logo.png",
+      "originalUrl": "https://sal7lyy.net/images/logo.png",
+      "dimensions": "116x116",
+      "format": "PNG",
+      "verificationStatus": "Verified official asset from sal7lyy.net"
+    },
+    {
+      "id": "brand-favicon",
+      "category": "brand/favicon",
+      "path": "/assets/brand/favicon/favicon.png",
+      "originalUrl": "https://sal7lyy.net/images/logo.png",
+      "dimensions": "116x116",
+      "format": "PNG",
+      "verificationStatus": "Verified official favicon from sal7lyy.net"
+    },
+    {
+      "id": "hero-backdrop",
+      "category": "images/hero",
+      "path": "/assets/images/hero/header.jpg",
+      "originalUrl": "https://sal7lyy.net/images/header.jpg",
+      "dimensions": "5760x3840",
+      "format": "JPEG",
+      "verificationStatus": "Verified official hero background from sal7lyy.net"
+    },
+    {
+      "id": "hero-app-mockup",
+      "category": "images/hero",
+      "path": "/assets/images/hero/header-img.png",
+      "originalUrl": "https://sal7lyy.net/images/header-img.png",
+      "dimensions": "900x1200",
+      "format": "PNG",
+      "verificationStatus": "Verified official mobile app showcase image from sal7lyy.net"
+    },
+    {
+      "id": "brand-worker-icon",
+      "category": "images/brand",
+      "path": "/assets/images/brand/worker.png",
+      "originalUrl": "https://sal7lyy.net/images/worker.png",
+      "dimensions": "58x69",
+      "format": "PNG",
+      "verificationStatus": "Verified official icon from sal7lyy.net"
+    },
+    {
+      "id": "service-carpentry",
+      "category": "images/services",
+      "path": "/assets/images/services/serv-1.jpg",
+      "originalUrl": "https://sal7lyy.net/images/serv-1.jpg",
+      "dimensions": "1280x922",
+      "format": "JPEG",
+      "verificationStatus": "Verified official service image from sal7lyy.net"
+    },
+    {
+      "id": "service-plumbing",
+      "category": "images/services",
+      "path": "/assets/images/services/serv-2.jpg",
+      "originalUrl": "https://sal7lyy.net/images/serv-2.jpg",
+      "dimensions": "1024x682",
+      "format": "JPEG",
+      "verificationStatus": "Verified official service image from sal7lyy.net"
+    },
+    {
+      "id": "service-alumetal",
+      "category": "images/services",
+      "path": "/assets/images/services/serv-3.jpg",
+      "originalUrl": "https://sal7lyy.net/images/serv-3.jpg",
+      "dimensions": "276x183",
+      "format": "JPEG",
+      "verificationStatus": "Verified official service image from sal7lyy.net"
+    },
+    {
+      "id": "service-electricity",
+      "category": "images/services",
+      "path": "/assets/images/services/serv-4.jpg",
+      "originalUrl": "https://sal7lyy.net/images/serv-4.jpg",
+      "dimensions": "275x183",
+      "format": "JPEG",
+      "verificationStatus": "Verified official service image from sal7lyy.net"
+    },
+    {
+      "id": "service-ac",
+      "category": "images/services",
+      "path": "/assets/images/services/airconditioner.jpeg",
+      "originalUrl": "https://sal7lyy.net/images/airtconditioner.jpeg",
+      "dimensions": "320x205",
+      "format": "JPEG",
+      "verificationStatus": "Verified official service image from sal7lyy.net"
+    },
+    {
+      "id": "service-satellite-appliances",
+      "category": "images/services",
+      "path": "/assets/images/services/repairtv.jpeg",
+      "originalUrl": "https://sal7lyy.net/images/repairTV.jpeg",
+      "dimensions": "474x266",
+      "format": "JPEG",
+      "verificationStatus": "Verified official service image from sal7lyy.net"
+    },
+    {
+      "id": "service-water-filter",
+      "category": "images/services",
+      "path": "/assets/images/services/filterwater.jpeg",
+      "originalUrl": "https://sal7lyy.net/images/filterwater.jpeg",
+      "dimensions": "336x271",
+      "format": "JPEG",
+      "verificationStatus": "Verified official service image from sal7lyy.net"
+    }
+  ]
+}

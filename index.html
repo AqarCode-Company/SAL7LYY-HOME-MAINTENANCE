@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="ar" dir="rtl" suppressHydrationWarning>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/png" href="/assets/brand/favicon/favicon.png" />
+    <link rel="apple-touch-icon" href="/assets/brand/favicon/favicon.png" />
+    <title>Sal7lyy | صلحلي — منصة الصيانة المنزلية والتجارية</title>
+    <meta
+      name="description"
+      content="منصة صلحلي (Sal7lyy) للصيانة المنزلية والتجارية في مصر — فنيون معتمدون، معاينة مجانية، أسعار محددة مسبقاً، وضمان 30 يوم على جميع الأعمال."
+    />
+    <meta property="og:title" content="Sal7lyy | صلحلي — منصة الصيانة المنزلية والتجارية" />
+    <meta
+      property="og:description"
+      content="اطلب فني صيانة معتمد في الكهرباء، السباكة، النجارة، التكييفات، الألوميتال، والدش والأجهزة الكهربائية بأسعار محددة وضمان 30 يوم."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content="/assets/images/hero/header.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#fedd16" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Changa:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <script>
+      (function () {
+        try {
+          var storedTheme = localStorage.getItem('sal7lyy_theme') || 'system';
+          var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var isDark = storedTheme === 'dark' || (storedTheme === 'system' && prefersDark);
+          if (isDark) {
+            document.documentElement.classList.add('dark');
+          } else {
+            document.documentElement.classList.remove('dark');
+          }
+          var storedLang = localStorage.getItem('sal7lyy_lang');
+          if (!storedLang) {
+            var navLang = (navigator.language || 'ar').toLowerCase();
+            storedLang = navLang.startsWith('en') ? 'en' : 'ar';
+          }
+          document.documentElement.lang = storedLang;
+          document.documentElement.dir = storedLang === 'ar' ? 'rtl' : 'ltr';
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body class="bg-white text-neutral-950 dark:bg-neutral-950 dark:text-neutral-100 antialiased selection:bg-[#fedd16] selection:text-black">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

@@ -1,0 +1,8 @@
+{
+  "name": "Sal7lyy (صلحلي) — Home Maintenance Marketplace Platform",
+  "description": "Full-stack bilingual (Arabic/English) Egyptian home and commercial maintenance marketplace connecting customers, verified technicians, operations dispatch, and Sal7lyy Academy.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

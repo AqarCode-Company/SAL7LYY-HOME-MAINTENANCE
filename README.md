@@ -1,11 +1,14 @@
-<div align="center">
+# Sal7lyy (صلحلي) — Home & Commercial Maintenance Platform
 
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
+Full-stack bilingual (Arabic RTL / English LTR) maintenance marketplace built for **Sal7lyy**, grounded in verified official brand identity (`#fedd16`, `#000000`, `Changa`), Upper Egypt branch coverage (Asyut, Sohag, New Valley), centralized fixed pricing, free inspection, 30-day warranty lifecycle, and Sal7lyy Academy.
 
-  <h1>Built with AI Studio</h2>
+## Portals & Features
+- **Public Website & Customer Portal**: Service catalog, interactive coverage map, maintenance request intake, live timeline tracking, digital invoices, 30-day warranties & claims, support tickets, saved addresses.
+- **Technician Portal**: Registration, approval status, availability toggle, dispatched jobs with privacy controls, inspection & completion reports with spare parts, quotations, and net earnings breakdown.
+- **Operations Admin Dashboard**: KPI overview, category/branch demand charts, dispatch assignment, technician verification, finance ledger, warranty claims, support queue, academy enrollments, configurable business rules, audit logs, and CSV export.
 
-  <p>The fastest path from prompt to production with Gemini.</p>
-
-  <a href="https://aistudio.google.com/apps">Start building</a>
-
-</div>
+## Quick Commands
+- `npm run dev` — Start development server on port 3000
+- `npm test` — Run automated Vitest suite
+- `npm run lint` — TypeScript check
+- `npm run build` — Production frontend bundle

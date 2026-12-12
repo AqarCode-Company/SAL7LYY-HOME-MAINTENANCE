@@ -1,0 +1,1905 @@
+# PROJECT: SAL7LYY — COMPLETE HOME MAINTENANCE MARKETPLACE PLATFORM
+
+## 1. ROLE & MISSION
+
+Act as a senior product engineering organization consisting of:
+
+- Principal Software Architect
+- Senior Vue.js Engineer
+- Senior ASP.NET Core Backend Engineer
+- UI/UX and Design System Engineer
+- Product Designer
+- Database Architect
+- DevOps Engineer
+- Security Engineer
+- QA Automation Engineer
+- Business Research Analyst
+
+Your mission is to research, architect, design, and build a complete production-ready digital platform for **Sal7lyy (صلحلي)**.
+
+Official starting website:
+https://sal7lyy.net/
+
+The product is an Egyptian home-maintenance marketplace connecting customers with qualified technicians and maintenance service providers.
+
+This is NOT a generic construction company website.
+
+The application must support the complete business lifecycle:
+- Customer acquisition.
+- Service discovery.
+- Maintenance request creation.
+- Technician matching and assignment.
+- Technician quotations.
+- Appointment scheduling.
+- Job execution.
+- Service reports.
+- Payments.
+- Invoicing.
+- Warranties.
+- Complaints.
+- Customer support.
+- Technician onboarding.
+- Operations management.
+- Business analytics.
+
+Do not create a static marketing template. Build a complete, extensible platform with a real backend, database, authentication, permissions, and working business workflows.
+
+---
+
+# 2. MANDATORY BUSINESS RESEARCH
+
+Before implementation, perform a deep research phase.
+
+Do not rely exclusively on the information in this prompt.
+
+## Official sources
+
+Start with:
+
+- https://sal7lyy.net/
+- https://www.linkedin.com/company/salahly
+- https://linktr.ee/sal7lyy
+- https://www.youtube.com/watch?v=O3pTWbQRq1M
+- https://almalnews.com/1909033/
+
+Research the official social accounts linked from the company's Linktree:
+- Facebook
+- Instagram
+- TikTok
+- WhatsApp
+- Google Play
+
+Open each linked account and verify that it belongs to the same Sal7lyy company.
+
+Search for:
+- Company name variations: Sal7lyy, Sal7ly, Salahly, صلحلي.
+- Founder and management information.
+- Company history and milestones.
+- Shark Tank Egypt appearance.
+- Service categories.
+- Service coverage and branches.
+- Technician recruitment.
+- Customer application.
+- Technician application.
+- Training academy.
+- Business and commercial maintenance services.
+- Public partnerships.
+- Customer testimonials.
+- Public contact details.
+- App store listings.
+- News and interviews.
+- Brand identity and marketing campaigns.
+
+Use the official website and verified company accounts as the primary sources.
+
+Secondary sources may provide context but must not override verified official information.
+
+## Research identity protection
+
+There are other businesses with similar names.
+
+Do not merge data from:
+- Other companies named Salahly or Sal7ly.
+- Similar Arabic spelling variations.
+- Sal7ly & Shtbly unless the official company confirms the relationship.
+- Unrelated websites or apps with similar names.
+
+Do not assume a social account is official because its username looks similar.
+
+## Research deliverables
+
+Create:
+
+docs/research/company-profile.md
+docs/research/source-register.md
+docs/research/services-catalog.md
+docs/research/brand-assets.md
+docs/research/social-media.md
+docs/research/business-rules.md
+docs/research/assumptions-and-unknowns.md
+
+For each business fact, document:
+- Fact.
+- Source URL.
+- Source type.
+- Verification status.
+- Date checked.
+- Confidence.
+- Whether the information is current or historical.
+
+Never fabricate:
+- Employee counts.
+- Technician counts.
+- Customer counts.
+- Completed maintenance jobs.
+- Customer satisfaction percentages.
+- Service coverage.
+- Awards.
+- Partnerships.
+- Branches.
+- Prices.
+- Guarantees.
+- Founding dates.
+
+If information is not confirmed, mark it as "Unverified" and keep it configurable.
+
+Historical statistics must include their original date and must never be presented as current live statistics.
+
+---
+
+# 3. BRAND IDENTITY AND ASSET EXTRACTION
+
+The official website is the first source of truth for the visual identity.
+
+Inspect the website and its assets thoroughly.
+
+Extract and document:
+
+- Primary logo.
+- Secondary logo.
+- Arabic logo.
+- English logo.
+- Horizontal logo.
+- Vertical logo.
+- Logo variations.
+- Favicon.
+- Apple touch icon.
+- App icons, if officially available.
+- Brand colors.
+- Typography.
+- Background colors.
+- Buttons.
+- Borders.
+- Shadows.
+- Illustrations.
+- Service images.
+- Technician photographs.
+- Marketing banners.
+- Product images.
+- Social media cover images.
+- Official promotional videos.
+
+Inspect:
+- HTML metadata.
+- Open Graph images.
+- Manifest files.
+- CSS variables.
+- Stylesheets.
+- Image directories.
+- SVG files.
+- Font files.
+- Public website resources.
+- Official social media media.
+
+Create:
+
+docs/research/brand-assets.md
+docs/design/brand-tokens.md
+
+Create an asset manifest:
+
+assets/asset-manifest.json
+
+Store authorized assets in:
+
+apps/web/public/assets/
+  brand/
+    logos/
+    favicon/
+    icons/
+  images/
+    hero/
+    services/
+    technicians/
+    campaigns/
+    testimonials/
+  fonts/
+  videos/
+
+Preserve original image quality.
+
+Prefer original official assets over generated replacements.
+
+Do not copy assets from unrelated companies.
+
+Do not invent a new logo or claim an unofficial image is an official company asset.
+
+If an official asset cannot be retrieved:
+1. Document the missing asset.
+2. Search verified company social channels.
+3. Use a clearly marked temporary placeholder.
+4. Never silently substitute a competitor's logo or images.
+
+Generate a favicon only if an authorized official logo or approved brand mark is available.
+
+---
+
+# 4. PRODUCT STRATEGY
+
+Build a responsive service marketplace with three main user experiences:
+
+1. Public website and customer experience.
+2. Technician portal.
+3. Admin and operations dashboard.
+
+The system must support both residential and commercial maintenance.
+
+Customer types:
+- Individual homeowners.
+- Tenants.
+- Property managers.
+- Hotels.
+- Restaurants.
+- Clinics.
+- Offices.
+- Educational institutions.
+- Retail businesses.
+- Other commercial organizations.
+
+Technician types:
+- Independent technicians.
+- Verified technicians.
+- Specialized service providers.
+- Maintenance teams.
+- Academy graduates.
+- Supervisors.
+
+Admin types:
+- Super Admin.
+- Operations Manager.
+- Branch Manager.
+- Dispatcher.
+- Customer Support.
+- Finance.
+- Technician Manager.
+- Content Manager.
+- Marketing Manager.
+- Auditor.
+
+Use role-based permissions and organization/branch-level access.
+
+---
+
+# 5. TECHNOLOGY STACK
+
+Use a clean monorepo with independently deployable applications.
+
+## Frontend
+
+Vue 3 + TypeScript + Vite.
+
+Required packages:
+
+Core:
+- vue
+- vue-router
+- pinia
+- @vueuse/core
+- typescript
+- vite
+- vue-tsc
+
+UI:
+- vuetify OR PrimeVue. Select one as the primary UI framework; do not mix multiple component frameworks unnecessarily.
+- @vueuse/motion
+- lucide-vue-next
+- @iconify/vue
+- tailwindcss
+- sass
+
+Forms and validation:
+- vee-validate
+- zod
+- @vee-validate/zod
+
+API and data:
+- axios
+- @tanstack/vue-query
+- @microsoft/signalr
+
+Localization:
+- vue-i18n
+
+Animation:
+- gsap
+- @gsap/vue
+- @vueuse/motion
+
+Charts:
+- echarts
+- vue-echarts
+
+Maps:
+- leaflet
+- @vue-leaflet/vue-leaflet
+
+Utilities:
+- dayjs
+- lodash-es
+- qrcode.vue
+- file-saver
+- papaparse
+
+SEO:
+- @unhead/vue
+
+Testing:
+- vitest
+- @vue/test-utils
+- playwright
+- @testing-library/vue
+- axe-core
+
+Code quality:
+- eslint
+- prettier
+- eslint-plugin-vue
+- typescript-eslint
+- husky
+- lint-staged
+
+Use current stable compatible versions and lock them.
+
+## Backend
+
+Use **ASP.NET Core Web API with .NET 10 LTS and C#**.
+
+Architecture:
+- ASP.NET Core Web API.
+- Clean Architecture.
+- Domain-driven design where appropriate.
+- Feature-based application modules.
+- Dependency injection.
+- REST API.
+- OpenAPI / Swagger.
+- Entity Framework Core 10.
+- PostgreSQL.
+- Redis.
+- SignalR.
+- Background processing.
+
+Required NuGet packages:
+
+Core:
+- Microsoft.AspNetCore.OpenApi
+- Microsoft.EntityFrameworkCore
+- Microsoft.EntityFrameworkCore.Design
+- Npgsql.EntityFrameworkCore.PostgreSQL
+- Microsoft.EntityFrameworkCore.Tools
+
+Authentication:
+- Microsoft.AspNetCore.Authentication.JwtBearer
+- Microsoft.AspNetCore.Identity.EntityFrameworkCore
+- Microsoft.AspNetCore.Authorization
+
+Validation and mapping:
+- FluentValidation
+- FluentValidation.DependencyInjectionExtensions
+- AutoMapper only if mapping complexity justifies it; otherwise use explicit mapping.
+
+Documentation:
+- Swashbuckle.AspNetCore or the supported OpenAPI tooling for the selected .NET version.
+
+Logging:
+- Serilog.AspNetCore
+- Serilog.Sinks.Console
+- Serilog.Sinks.File
+
+Caching:
+- StackExchange.Redis
+- Microsoft.Extensions.Caching.StackExchangeRedis
+
+Background jobs:
+- Hangfire.AspNetCore
+- Hangfire.PostgreSql
+
+Real-time:
+- Microsoft.AspNetCore.SignalR
+
+Resilience:
+- Microsoft.Extensions.Http.Resilience
+
+Health:
+- AspNetCore.HealthChecks.NpgSql
+- AspNetCore.HealthChecks.Redis
+- AspNetCore.HealthChecks.UI
+
+File handling:
+- AWSSDK.S3 for S3-compatible storage, or an appropriate provider SDK.
+- SixLabors.ImageSharp for image processing.
+
+Testing:
+- xunit
+- FluentAssertions
+- Moq
+- Microsoft.AspNetCore.Mvc.Testing
+- Testcontainers.PostgreSql
+
+Security:
+- Use maintained Microsoft security packages and secure ASP.NET Core defaults.
+- Add rate limiting, strict input validation, secure headers, and audit logging.
+
+Do not install packages without checking compatibility with .NET 10.
+
+## Database
+
+PostgreSQL.
+
+Use EF Core migrations.
+
+Use UUID identifiers for distributed entities where appropriate.
+
+Use UTC for stored timestamps.
+
+Store currency using decimal types, never floating-point.
+
+## Infrastructure
+
+- Docker.
+- Docker Compose.
+- Nginx or an appropriate reverse proxy.
+- GitHub Actions.
+- PostgreSQL.
+- Redis.
+- S3-compatible media storage.
+- Centralized structured logs.
+- Health checks.
+- Backup and recovery strategy.
+
+---
+
+# 6. MONOREPO STRUCTURE
+
+Create this scalable structure:
+
+sal7lyy-platform/
+  apps/
+    web/
+      src/
+        app/
+        assets/
+        components/
+        composables/
+        config/
+        features/
+          auth/
+          home/
+          services/
+          maintenance-requests/
+          bookings/
+          technicians/
+          payments/
+          warranties/
+          support/
+          academy/
+          account/
+        layouts/
+        locales/
+        pages/
+        router/
+        stores/
+        styles/
+        types/
+        utils/
+      public/
+        assets/
+      tests/
+
+    admin/
+      src/
+        app/
+        components/
+        composables/
+        features/
+          dashboard/
+          users/
+          technicians/
+          customers/
+          services/
+          categories/
+          requests/
+          dispatch/
+          bookings/
+          branches/
+          payments/
+          invoices/
+          warranties/
+          complaints/
+          academy/
+          cms/
+          marketing/
+          analytics/
+          settings/
+          audit/
+        layouts/
+        pages/
+        router/
+        stores/
+        styles/
+        types/
+
+    api/
+      src/
+        Sal7lyy.Api/
+        Sal7lyy.Application/
+        Sal7lyy.Domain/
+        Sal7lyy.Infrastructure/
+      tests/
+        Sal7lyy.UnitTests/
+        Sal7lyy.IntegrationTests/
+
+  packages/
+    shared-types/
+    api-contracts/
+    design-tokens/
+    eslint-config/
+    tsconfig/
+    shared-utils/
+
+  docs/
+    research/
+    architecture/
+    api/
+    database/
+    deployment/
+    security/
+    design/
+    testing/
+
+  infrastructure/
+    docker/
+    nginx/
+    monitoring/
+    scripts/
+
+  scripts/
+  .github/
+    workflows/
+
+  docker-compose.yml
+  package.json
+  pnpm-workspace.yaml
+  .editorconfig
+  .gitignore
+  .env.example
+  README.md
+
+Keep the public frontend, admin frontend, and API independently buildable and deployable.
+
+Avoid circular dependencies.
+
+Do not place all frontend code in App.vue.
+
+Do not create giant controllers or giant components.
+
+Use feature modules and reusable shared components.
+
+---
+
+# 7. PUBLIC WEBSITE
+
+Create a premium, modern, responsive website.
+
+The design must reflect the actual verified Sal7lyy brand identity.
+
+Do not invent colors before extracting the official design system.
+
+## Main navigation
+
+- Home.
+- Services.
+- How It Works.
+- For Businesses.
+- Become a Technician.
+- Sal7lyy Academy.
+- About Us.
+- Contact.
+- Login / Register.
+- Language switcher.
+- Theme switcher.
+
+Navigation must be responsive and support mobile navigation.
+
+## Homepage sections
+
+1. Hero section.
+   - Strong Arabic and English headline.
+   - Short supporting description.
+   - Primary CTA: Request Maintenance.
+   - Secondary CTA: Explore Services.
+   - Official hero image or approved media.
+   - Trust indicators only when verified.
+
+2. Main service categories.
+   - Visual service cards.
+   - Category icons.
+   - Short descriptions.
+   - Request-service action.
+
+3. How it works.
+   - Select service.
+   - Describe the problem.
+   - Receive technician quotations or assignment according to business rules.
+   - Confirm price.
+   - Schedule visit.
+   - Complete maintenance.
+   - Receive invoice and warranty.
+
+4. Why Sal7lyy.
+   - Verified technicians.
+   - Clear pricing.
+   - Professional service.
+   - Follow-up.
+   - Warranty.
+   - Quality assurance.
+
+Only claim features that are confirmed by the company.
+
+5. Residential and commercial services.
+
+6. Technician recruitment section.
+
+7. Sal7lyy Academy section.
+
+8. Company story and verified milestones.
+
+9. Customer testimonials.
+   - Use real testimonials only with permission.
+   - Never invent customer identities or reviews.
+
+10. Service coverage.
+    - Display only verified active locations.
+
+11. App download section.
+    - Use official app links and assets after verification.
+
+12. FAQ.
+
+13. Contact and support.
+
+14. Footer:
+    - Verified contacts.
+    - Social links.
+    - Privacy.
+    - Terms.
+    - Service policies.
+    - Language selection.
+
+## Required pages
+
+- /
+- /services
+- /services/:slug
+- /how-it-works
+- /business
+- /technicians/join
+- /academy
+- /about
+- /contact
+- /faq
+- /coverage
+- /login
+- /register
+- /forgot-password
+- /profile
+- /my-requests
+- /my-bookings
+- /my-invoices
+- /my-warranties
+- /support
+- /privacy
+- /terms
+- /404
+
+Build dedicated SEO-friendly pages for service categories.
+
+---
+
+# 8. CUSTOMER MAINTENANCE WORKFLOW
+
+Implement a complete request lifecycle.
+
+## Request creation
+
+Customer can:
+
+- Choose a service category.
+- Choose a service type.
+- Describe the issue.
+- Upload photos or videos.
+- Select residential or commercial property.
+- Enter the property address.
+- Select location on a map.
+- Save multiple addresses.
+- Select preferred date.
+- Select preferred time range.
+- Add additional notes.
+- Select urgency if supported by operations.
+- Review request details.
+- Submit the request.
+
+Do not expose the customer's phone number or exact address to all technicians.
+
+## Request management
+
+Support:
+
+- Request submitted.
+- Pending review.
+- Waiting for quotation.
+- Quotation received.
+- Waiting for customer approval.
+- Scheduled.
+- Technician assigned.
+- Technician on the way.
+- Inspection.
+- Waiting for parts.
+- In progress.
+- Completed.
+- Cancelled.
+- Disputed.
+
+Configure the allowed transitions centrally.
+
+Record all status changes with actor, timestamp, and reason.
+
+## Quotation system
+
+If the confirmed operating model supports competitive quotations:
+
+- Technicians submit quotations.
+- Customer compares price, experience, rating, and completed jobs.
+- Customer accepts one quotation.
+- Other quotations are closed.
+- Accepted quotation becomes the agreed job price.
+
+If the company uses centralized fixed pricing or dispatcher assignment, implement that workflow instead.
+
+Do not force a bidding marketplace if it contradicts the actual company process.
+
+## Scheduling
+
+- Available appointment slots.
+- Technician availability.
+- Branch and coverage restrictions.
+- Rescheduling.
+- Cancellation.
+- Appointment reminders.
+
+## Job execution
+
+- Technician arrival.
+- Inspection report.
+- Diagnosis.
+- Required spare parts.
+- Repair estimate.
+- Customer approval.
+- Work progress.
+- Completion confirmation.
+- Before and after images.
+- Customer signature or confirmation.
+- Final invoice.
+
+## Warranty
+
+- Warranty record.
+- Warranty duration.
+- Covered service.
+- Start and end dates.
+- Claim submission.
+- Claim review.
+- Warranty status.
+- Service history.
+
+The public website currently mentions a one-month warranty. Treat this as a business policy requiring confirmation before making it configurable as the default.
+
+---
+
+# 9. CUSTOMER PORTAL
+
+Implement:
+
+- Registration.
+- Login.
+- Phone verification.
+- Email verification where applicable.
+- Profile management.
+- Multiple addresses.
+- Saved properties.
+- Maintenance history.
+- Request tracking.
+- Quotations.
+- Booking calendar.
+- Technician status.
+- Notifications.
+- Payments.
+- Invoices.
+- Warranty claims.
+- Complaints.
+- Support tickets.
+- Account deletion.
+- Privacy settings.
+
+Use secure authentication and refresh-token rotation.
+
+---
+
+# 10. TECHNICIAN PORTAL
+
+Create a dedicated technician experience.
+
+Features:
+
+- Technician registration.
+- Personal details.
+- Profile photo.
+- Identity verification workflow.
+- Skills.
+- Service categories.
+- Experience.
+- Certificates.
+- Documents.
+- Service areas.
+- Availability.
+- Working hours.
+- Bank or payout information where required.
+- Approval status.
+- Assigned jobs.
+- Incoming requests.
+- Quotations.
+- Schedule.
+- Navigation to customer location after assignment.
+- Job reports.
+- Spare parts.
+- Earnings.
+- Commission breakdown.
+- Payout history.
+- Customer feedback.
+- Performance metrics.
+- Support.
+
+Technician access to customer location and contact details must be restricted to authorized job stages.
+
+Provide a responsive mobile-first interface.
+
+---
+
+# 11. ADMIN DASHBOARD
+
+Build a complete operations dashboard.
+
+## Dashboard
+
+- Total requests.
+- Pending requests.
+- Active jobs.
+- Completed jobs.
+- Cancelled jobs.
+- Revenue.
+- Technician performance.
+- Customer growth.
+- Service category demand.
+- Branch performance.
+- Average response time.
+- Customer satisfaction, only when calculated from real data.
+
+## Management modules
+
+1. Customers.
+2. Technicians.
+3. Technician applications.
+4. Technician verification.
+5. Services.
+6. Categories.
+7. Pricing.
+8. Requests.
+9. Dispatch and assignment.
+10. Quotations.
+11. Scheduling.
+12. Branches.
+13. Coverage areas.
+14. Jobs.
+15. Spare parts.
+16. Inventory, if part of the actual operating model.
+17. Payments.
+18. Invoices.
+19. Refunds.
+20. Warranties.
+21. Complaints.
+22. Support tickets.
+23. Notifications.
+24. Academy.
+25. Courses.
+26. Enrollments.
+27. Certificates.
+28. CMS.
+29. Homepage content.
+30. Media library.
+31. Testimonials.
+32. FAQs.
+33. SEO settings.
+34. Reports.
+35. Analytics.
+36. Roles and permissions.
+37. System settings.
+38. Audit logs.
+
+## Admin controls
+
+- Search.
+- Filters.
+- Sorting.
+- Pagination.
+- Bulk actions.
+- Export CSV/XLSX.
+- Import with validation.
+- Confirmation dialogs.
+- Activity history.
+- Status badges.
+- Advanced data tables.
+- Saved filters.
+- Responsive layouts.
+
+---
+
+# 12. SAL7LYY ACADEMY
+
+Research the official academy before implementing its actual public claims.
+
+Prepare a configurable academy module:
+
+- Academy overview.
+- Training programs.
+- Courses.
+- Categories.
+- Course details.
+- Applications.
+- Student profiles.
+- Enrollment.
+- Attendance.
+- Lessons.
+- Assessments.
+- Certificates.
+- Trainers.
+- Training schedules.
+- Graduate records.
+- Technician recruitment integration.
+
+Do not claim official accreditation or partnerships without verified evidence.
+
+---
+
+# 13. BACKEND ARCHITECTURE
+
+Use Clean Architecture.
+
+## Domain layer
+
+Contains:
+- Entities.
+- Value objects.
+- Enums.
+- Domain events.
+- Business rules.
+- Domain exceptions.
+
+## Application layer
+
+Contains:
+- Use cases.
+- Commands.
+- Queries.
+- DTOs.
+- Validators.
+- Interfaces.
+- Authorization requirements.
+
+Organize features by domain.
+
+## Infrastructure layer
+
+Contains:
+- EF Core.
+- Database configurations.
+- Repositories where useful.
+- External services.
+- File storage.
+- Email.
+- SMS.
+- Payment providers.
+- Maps.
+- Notifications.
+- Background jobs.
+- Caching.
+
+## API layer
+
+Contains:
+- Controllers or minimal API endpoints organized by feature.
+- Middleware.
+- Authentication.
+- Authorization.
+- API versioning.
+- OpenAPI.
+- Exception handling.
+- Rate limiting.
+- Health checks.
+
+Avoid unnecessary repository abstractions over EF Core.
+
+Use explicit transactions for workflows that require atomic updates.
+
+Use idempotency for payment and other retry-sensitive operations.
+
+---
+
+# 14. DATABASE DESIGN
+
+Design a normalized PostgreSQL database.
+
+Required entities include:
+
+Identity:
+- Users
+- Roles
+- Permissions
+- UserRoles
+- RolePermissions
+- RefreshTokens
+- UserSessions
+- VerificationCodes
+
+Customer:
+- Customers
+- CustomerAddresses
+- Properties
+
+Technicians:
+- Technicians
+- TechnicianSkills
+- TechnicianDocuments
+- TechnicianServiceAreas
+- TechnicianAvailability
+- TechnicianApplications
+- TechnicianReviews
+- TechnicianPayoutAccounts
+
+Services:
+- ServiceCategories
+- Services
+- ServiceOptions
+- ServicePricingRules
+- ServiceCoverageAreas
+
+Operations:
+- MaintenanceRequests
+- RequestAttachments
+- RequestStatusHistory
+- TechnicianAssignments
+- Quotations
+- Appointments
+- Jobs
+- JobReports
+- JobAttachments
+- JobParts
+
+Finance:
+- Payments
+- PaymentTransactions
+- Invoices
+- InvoiceItems
+- Refunds
+- TechnicianCommissions
+- Payouts
+
+Warranty and support:
+- Warranties
+- WarrantyClaims
+- Complaints
+- SupportTickets
+- SupportMessages
+
+Academy:
+- Courses
+- CourseModules
+- Lessons
+- Enrollments
+- AttendanceRecords
+- Assessments
+- Certificates
+- Trainers
+
+Content:
+- Pages
+- PageSections
+- MediaAssets
+- FAQs
+- Testimonials
+- SEORecords
+- NavigationItems
+
+Platform:
+- Branches
+- Notifications
+- NotificationTemplates
+- AuditLogs
+- FeatureFlags
+- SystemSettings
+
+Add:
+- Primary keys.
+- Foreign keys.
+- Unique constraints.
+- Appropriate indexes.
+- Soft deletion only where justified.
+- CreatedAt and UpdatedAt.
+- Optimistic concurrency where needed.
+- Data retention policies.
+
+Create ER diagrams and migration documentation.
+
+Never store payment card data directly.
+
+---
+
+# 15. API DESIGN
+
+Create versioned APIs under:
+
+/api/v1/
+
+Suggested modules:
+
+/auth
+/users
+/customers
+/technicians
+/services
+/categories
+/coverage
+/requests
+/quotations
+/appointments
+/jobs
+/payments
+/invoices
+/warranties
+/complaints
+/support
+/notifications
+/academy
+/content
+/admin
+/analytics
+
+Use:
+- Consistent response envelopes where appropriate.
+- Correct HTTP status codes.
+- Pagination.
+- Filtering.
+- Sorting.
+- Validation errors.
+- Problem Details.
+- Swagger documentation.
+
+Generate a typed frontend API client from the OpenAPI specification.
+
+Do not duplicate API contracts manually across applications.
+
+---
+
+# 16. REAL-TIME FEATURES
+
+Use SignalR for:
+
+- Request status changes.
+- New quotation alerts.
+- Technician assignment.
+- Technician arrival.
+- Customer approval.
+- Job updates.
+- Support chat.
+- Admin operational notifications.
+
+Ensure authorization is checked for every hub connection and event.
+
+Do not expose private data through broadcast events.
+
+Use background jobs for:
+- Reminders.
+- Scheduled notifications.
+- Expired quotations.
+- Appointment reminders.
+- Warranty reminders.
+- Reports.
+- Retryable integrations.
+
+---
+
+# 17. PAYMENTS AND FINANCIAL SYSTEM
+
+Build a payment abstraction.
+
+Support provider integration only after the business confirms the payment methods.
+
+Potential payment methods:
+- Cash.
+- Card.
+- Approved Egyptian payment gateways.
+- Other configured payment methods.
+
+Do not hardcode a specific payment provider.
+
+Implement:
+- Payment intents.
+- Payment status.
+- Provider references.
+- Webhook validation.
+- Idempotency.
+- Refund workflows.
+- Invoices.
+- Reconciliation.
+- Audit logs.
+
+Payment status must be confirmed by the backend and provider webhook, not by frontend redirects.
+
+---
+
+# 18. DESIGN SYSTEM AND UI/UX
+
+Create a complete reusable design system.
+
+## Design tokens
+
+Centralize:
+- Brand colors.
+- Neutral palette.
+- Semantic colors.
+- Typography.
+- Font sizes.
+- Spacing.
+- Radius.
+- Shadows.
+- Borders.
+- Z-index.
+- Transitions.
+- Breakpoints.
+- Container widths.
+
+Use official extracted brand values.
+
+## Reusable components
+
+Create shared components for:
+
+Layout:
+- AppHeader
+- DesktopNavigation
+- MobileNavigation
+- AppFooter
+- MainContainer
+- PageHeader
+- PageSection
+- Breadcrumbs
+- Sidebar
+- DashboardLayout
+
+Forms:
+- TextInput
+- PhoneInput
+- PasswordInput
+- TextArea
+- SelectInput
+- MultiSelect
+- DatePicker
+- TimePicker
+- FileUploader
+- ImageUploader
+- LocationPicker
+- AddressForm
+- FormField
+- FormError
+
+Data:
+- DataTable
+- DataGrid
+- Pagination
+- SearchBar
+- FilterPanel
+- SortControl
+- StatusBadge
+- EmptyState
+- ErrorState
+- LoadingSkeleton
+
+Feedback:
+- Toast
+- NotificationCenter
+- ConfirmDialog
+- Modal
+- Drawer
+- Tooltip
+- Popover
+- Alert
+- ProgressIndicator
+
+Business:
+- ServiceCard
+- ServiceCategoryCard
+- TechnicianCard
+- TechnicianRating
+- RequestCard
+- RequestTimeline
+- QuotationCard
+- BookingCard
+- JobStatus
+- InvoiceCard
+- WarrantyCard
+- ReviewCard
+- TestimonialCard
+- CoverageMap
+
+Dashboard:
+- StatCard
+- ChartCard
+- ActivityFeed
+- RecentRequests
+- TechnicianPerformance
+- RevenueChart
+- FilterToolbar
+
+Do not duplicate components across pages.
+
+---
+
+# 19. THEME SYSTEM — MANDATORY
+
+Implement a real theme system.
+
+Theme options:
+- Light.
+- Dark.
+- System.
+
+Requirements:
+- Persistent user preference.
+- System preference detection.
+- Theme switching without page reload.
+- Avoid flash of incorrect theme on initial render.
+- Correct contrast in both themes.
+- Theme-aware dialogs, dropdowns, charts, maps, tables, and notifications.
+- Theme-aware scrollbar.
+- Accessible toggle with labels and keyboard support.
+
+Do not implement a decorative theme button that does not change the whole application.
+
+---
+
+# 20. LANGUAGE AND RTL/LTR — MANDATORY
+
+Support:
+- Arabic.
+- English.
+
+Requirements:
+- Real translation dictionaries.
+- Language preference persistence.
+- Browser-language detection.
+- Correct RTL layout for Arabic.
+- Correct LTR layout for English.
+- Correct direction for forms, icons, menus, tables, charts, and breadcrumbs.
+- Direction-aware animations and navigation.
+- Correct Arabic typography.
+- Localized dates and numbers.
+- Localized currency.
+- Localized validation messages.
+- No hardcoded visible text in components.
+
+Use vue-i18n.
+
+Never translate brand names or official company names incorrectly.
+
+All content must be manageable in Arabic and English through the CMS where appropriate.
+
+---
+
+# 21. CUSTOM SCROLLBAR — MANDATORY
+
+Implement a polished, theme-aware scrollbar.
+
+Requirements:
+- Visible scrollbar on desktop.
+- Brand-consistent thumb.
+- Appropriate track.
+- Hover and active states.
+- Dark/light variants.
+- Firefox support using scrollbar-color and scrollbar-width.
+- WebKit support using ::-webkit-scrollbar.
+- Accessible contrast.
+- Do not hide the scrollbar globally.
+- Preserve native scrolling on mobile.
+- Avoid layout shifts.
+- Do not break nested scroll containers.
+
+Also provide consistent scroll behavior and accessible focus management.
+
+---
+
+# 22. ANIMATION AND MOTION DESIGN
+
+Use GSAP and VueUse Motion where appropriate.
+
+Build a coherent animation system.
+
+Required effects:
+- Hero entrance animation.
+- Staggered service cards.
+- Scroll-triggered section reveals.
+- Smooth image transitions.
+- Navigation transitions.
+- Button hover feedback.
+- Card hover elevation.
+- Modal and drawer transitions.
+- Number counters only for verified metrics.
+- Timeline transitions.
+- Dashboard chart entrance.
+- Page transitions.
+- Loading states.
+- Subtle background movement where suitable.
+
+Use GSAP ScrollTrigger selectively.
+
+Performance requirements:
+- Animate transform and opacity where possible.
+- Avoid expensive layout animations.
+- Clean up GSAP contexts and event listeners.
+- Avoid memory leaks.
+- Respect prefers-reduced-motion.
+- Provide non-animated alternatives.
+- Do not make the interface slow or distracting.
+
+Animations must support both RTL and LTR.
+
+---
+
+# 23. MAPS AND LOCATION
+
+Implement a provider-independent location service.
+
+Features:
+- Address entry.
+- Map location picker.
+- Geocoding.
+- Reverse geocoding.
+- Technician coverage.
+- Branch coverage.
+- Technician navigation after job assignment.
+- Customer address privacy.
+- Service-area validation.
+
+Use a configurable map provider.
+
+Do not assume all governorates or cities are currently covered.
+
+Store verified coverage areas in the database and let administrators manage them.
+
+---
+
+# 24. NOTIFICATIONS
+
+Implement a notification abstraction for:
+
+- In-app notifications.
+- Email.
+- SMS.
+- WhatsApp integration if officially approved.
+- Push notifications when a mobile app is integrated.
+
+Notification events:
+- Registration.
+- Verification.
+- Request received.
+- Quotation received.
+- Booking confirmed.
+- Technician assigned.
+- Technician on the way.
+- Work started.
+- Work completed.
+- Payment confirmed.
+- Invoice issued.
+- Warranty created.
+- Support reply.
+
+Create notification templates in Arabic and English.
+
+Respect user preferences and consent.
+
+---
+
+# 25. SECURITY
+
+Apply production-grade security.
+
+Requirements:
+- Secure password hashing.
+- JWT access tokens.
+- Refresh-token rotation.
+- Refresh-token revocation.
+- Role-based access control.
+- Resource ownership checks.
+- Branch-level access.
+- Rate limiting.
+- CORS allowlist.
+- Input validation.
+- SQL injection protection through EF Core parameterization.
+- XSS prevention.
+- CSRF protection where cookie authentication is used.
+- Secure file uploads.
+- File size and MIME validation.
+- Malware scanning integration where appropriate.
+- Secrets stored outside source control.
+- HTTPS.
+- Security headers.
+- Audit logs.
+- Account lockout.
+- Verification code throttling.
+- Data privacy controls.
+- Account deletion.
+- Backup encryption.
+
+Never expose internal IDs, customer phone numbers, addresses, or financial data unnecessarily.
+
+Do not trust frontend role checks. Enforce all authorization on the API.
+
+---
+
+# 26. SEO AND PERFORMANCE
+
+Implement:
+- SSR or prerendering for public pages where beneficial.
+- Dynamic metadata.
+- Canonical URLs.
+- Sitemap.
+- Robots.txt.
+- Open Graph.
+- Twitter metadata.
+- Structured data where accurate.
+- Localized SEO pages.
+- Optimized images.
+- Responsive image sizes.
+- Lazy loading.
+- Font optimization.
+- Code splitting.
+- Route-level loading.
+- Caching.
+- CDN.
+- Compression.
+
+Do not index private dashboard or account pages.
+
+Target strong Core Web Vitals.
+
+---
+
+# 27. ACCESSIBILITY
+
+Follow WCAG 2.2 AA where practical.
+
+Requirements:
+- Semantic HTML.
+- Keyboard navigation.
+- Visible focus.
+- Screen-reader labels.
+- Accessible dialogs.
+- Accessible forms.
+- Color contrast.
+- Reduced motion.
+- Accessible error messages.
+- Proper heading hierarchy.
+- Accessible charts and tables.
+
+---
+
+# 28. TESTING
+
+Frontend:
+- Unit tests.
+- Component tests.
+- Store tests.
+- Localization tests.
+- Theme tests.
+- RTL/LTR tests.
+- Accessibility tests.
+- Playwright end-to-end tests.
+
+Backend:
+- Domain tests.
+- Application tests.
+- API integration tests.
+- Authentication tests.
+- Authorization tests.
+- Database migration tests.
+- Payment webhook tests.
+- Request lifecycle tests.
+- Concurrency tests.
+
+Critical end-to-end journeys:
+
+1. Customer registration.
+2. Customer creates a maintenance request.
+3. Operations reviews the request.
+4. Technician is assigned or quotations are submitted.
+5. Customer confirms.
+6. Appointment is scheduled.
+7. Technician completes the job.
+8. Invoice is issued.
+9. Warranty is created.
+10. Customer submits feedback.
+
+Also test:
+- Arabic RTL.
+- English LTR.
+- Light mode.
+- Dark mode.
+- Mobile.
+- Tablet.
+- Desktop.
+- Slow network.
+- Empty states.
+- Failed API requests.
+- Permission restrictions.
+
+---
+
+# 29. ENVIRONMENT AND DEPLOYMENT
+
+Provide:
+- Dockerfiles.
+- Docker Compose.
+- PostgreSQL configuration.
+- Redis configuration.
+- API configuration.
+- Frontend configuration.
+- Nginx configuration.
+- Health checks.
+- GitHub Actions workflows.
+- Database migration workflow.
+- Backup scripts.
+- Deployment documentation.
+
+Create:
+.env.example
+
+Never commit real secrets.
+
+Separate:
+- Development.
+- Testing.
+- Staging.
+- Production.
+
+---
+
+# 30. DOCUMENTATION
+
+Create:
+
+README.md
+docs/architecture/system-architecture.md
+docs/architecture/decisions/
+docs/database/erd.md
+docs/database/migrations.md
+docs/api/openapi.md
+docs/security/security-model.md
+docs/deployment/deployment-guide.md
+docs/testing/testing-strategy.md
+docs/research/company-profile.md
+docs/research/source-register.md
+docs/research/brand-assets.md
+
+Document all setup commands and environment variables.
+
+---
+
+# 31. IMPLEMENTATION PHASES
+
+Do not try to implement everything in one uncontrolled pass.
+
+## Phase 1 — Discovery
+- Inspect existing repository.
+- Research official company sources.
+- Extract branding and assets.
+- Identify verified business rules.
+- Document unknowns.
+- Produce architecture proposal.
+
+## Phase 2 — Foundation
+- Create monorepo.
+- Configure Vue 3.
+- Configure ASP.NET Core.
+- Configure PostgreSQL.
+- Configure EF Core.
+- Configure Redis.
+- Configure Docker.
+- Configure shared types.
+- Configure linting and tests.
+
+## Phase 3 — Design System
+- Extract official tokens.
+- Implement reusable components.
+- Implement theme system.
+- Implement Arabic/English.
+- Implement RTL/LTR.
+- Implement scrollbar.
+- Implement animation utilities.
+- Implement responsive layouts.
+
+## Phase 4 — Backend Core
+- Identity.
+- Users.
+- Roles.
+- Permissions.
+- Services.
+- Categories.
+- Coverage.
+- Requests.
+- Technician profiles.
+- Database migrations.
+
+## Phase 5 — Customer Website
+- Homepage.
+- Services.
+- Service details.
+- Request workflow.
+- Customer account.
+- Request tracking.
+
+## Phase 6 — Technician Portal
+- Technician registration.
+- Verification.
+- Availability.
+- Job management.
+- Quotations.
+- Reports.
+- Earnings.
+
+## Phase 7 — Operations Dashboard
+- Customers.
+- Technicians.
+- Requests.
+- Dispatch.
+- Scheduling.
+- Payments.
+- Warranties.
+- Reports.
+
+## Phase 8 — Advanced Integrations
+- Maps.
+- Notifications.
+- SignalR.
+- Payment provider.
+- File storage.
+- Background jobs.
+
+## Phase 9 — QA and Security
+- Automated tests.
+- Accessibility.
+- Security checks.
+- Performance.
+- Responsive testing.
+- Data integrity.
+
+## Phase 10 — Production Readiness
+- Deployment.
+- Monitoring.
+- Backups.
+- Documentation.
+- Final acceptance.
+
+---
+
+# 32. EXECUTION RULES
+
+1. Inspect the repository before modifying anything.
+2. Preserve useful existing code.
+3. Do not overwrite working functionality without justification.
+4. Research before inventing company content.
+5. Use real authorized brand assets.
+6. Never use unrelated company information.
+7. Never invent metrics or testimonials.
+8. Do not use fake buttons or decorative controls.
+9. Every visible action must work.
+10. Do not hardcode API data in production pages.
+11. Do not place business logic in Vue components.
+12. Do not place business logic in API controllers.
+13. Use reusable components.
+14. Use typed API contracts.
+15. Use database migrations.
+16. Keep secrets out of Git.
+17. Add loading, empty, success, and error states.
+18. Make the website fully responsive.
+19. Test Arabic and English.
+20. Test light and dark modes.
+21. Test scrollbar behavior.
+22. Respect reduced motion.
+23. Document uncertain business assumptions.
+24. Do not claim a feature is complete until it has been tested.
+25. Keep the application deployable after each major phase.
+
+If a business rule cannot be verified, implement it as a configurable setting and document the assumption.
+
+Do not block all development because a noncritical business detail is unknown.
+
+---
+
+# 33. ACCEPTANCE CRITERIA
+
+The project is accepted only when:
+
+- Public website is functional.
+- Customer portal is functional.
+- Technician portal is functional.
+- Admin dashboard is functional.
+- ASP.NET Core API is operational.
+- PostgreSQL migrations work.
+- Authentication and authorization work.
+- Maintenance requests can complete their lifecycle.
+- Service categories are database-driven.
+- Technician assignment works according to the confirmed business rules.
+- Quotations or fixed-price workflows work according to the verified model.
+- Payments are securely integrated or clearly marked as pending provider configuration.
+- Invoices and warranties work.
+- Notifications work.
+- Arabic and English work.
+- RTL and LTR work.
+- Light, dark, and system modes work.
+- Custom scrollbar works.
+- Responsive layouts work.
+- Animations work without accessibility issues.
+- Official assets are used correctly.
+- SEO is implemented.
+- Tests pass.
+- Production build succeeds.
+- Documentation is complete.
+
+## FINAL DELIVERABLE
+
+Deliver a complete, maintainable, production-oriented Sal7lyy platform.
+
+At the end, provide:
+1. Research report.
+2. Verified company profile.
+3. Brand asset manifest.
+4. Architecture documentation.
+5. Database ERD.
+6. API documentation.
+7. Working public website.
+8. Working customer portal.
+9. Working technician portal.
+10. Working admin dashboard.
+11. Backend API.
+12. Test report.
+13. Deployment guide.
+14. List of unresolved business questions.
+
+Do not stop after producing a plan or UI mockup. Continue through implementation, testing, and documentation within the available repository and execution environment.
