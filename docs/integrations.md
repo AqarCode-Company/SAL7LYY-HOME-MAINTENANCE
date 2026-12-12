@@ -1,26 +1,42 @@
-# External Integrations
+# Integration Readiness
 
-This document distinguishes code/configuration already present from production integrations that still require implementation and credentials.
+This guide separates libraries/configuration found in the repository from complete, production-connected integrations. An SDK dependency or environment variable is not proof of a live provider connection.
 
-| Capability | Current repository state | Production action |
+## Integration matrix
+
+| Capability | Current repository evidence | Production work still required |
 |---|---|---|
-| Google Maps | Google Maps React package and browser key configuration are present; map experience is not yet a complete address/coverage workflow in every picker. | Restrict the browser key by HTTP referrer and API; complete place search, geocoding, user pin selection, and server-side coverage validation. |
-| Payments | Cash-only is the configured default. Pending provider modes are not a live gateway integration. | Implement a provider adapter (e.g. Paymob or Fawry), payment-intent lifecycle, signed webhook verification, idempotency, reconciliation, and refund handling. Never mark an order paid from a client callback alone. |
-| SMS / OTP | Verification-code data flow exists, but production delivery needs a real SMS gateway adapter and operational credentials. | Add delivery status, retry/backoff, abuse controls, expiration, and provider callbacks. |
-| Transactional email | No production email delivery provider is configured by this deployment baseline. | Select a provider, verify sending domain/DKIM/SPF, add bilingual templates, and handle retries/bounces. |
-| File storage | Review uploads are stored on local disk. | Move to private Azure Blob Storage or S3-compatible storage; use short-lived signed URLs, content validation, size limits, and malware scanning where required. |
-| Real-time | WebSocket/SSE run in-process. | For multiple replicas, add a shared pub/sub or event bus and shared presence strategy; otherwise keep one app instance. |
-| AI / Gemini | Gemini SDK and `GEMINI_API_KEY` configuration exist. | Confirm the exact AI features and calls are enabled, set quotas/budgets, redact personal data, and add timeout/error handling before production use. |
-| Monitoring | No production error-monitoring integration is included in this baseline. | Add Sentry or an equivalent service, structured logs, request IDs, alerting, and retention policy. |
+| Google Maps | Google Maps React package and `VITE_GOOGLE_MAPS_API_KEY` configuration exist; map components are present. | Verify every address picker and coverage flow, implement/verify geocoding and place selection, validate coverage server-side, restrict key by referrer and APIs. |
+| Payments | Cash payment recording and payment database records exist. Default provider setting is `cash_only`. | Implement Paymob/Fawry (or selected gateway) adapter, payment-intent lifecycle, signed webhooks, idempotency, reconciliation, refund flow, and integration tests. |
+| SMS / OTP | Verification-code creation and verification logic exist. The request route returns a development preview code; no live SMS delivery adapter is confirmed. | Add an SMS provider, secure delivery, retries, delivery status, callback handling, abuse controls, and production tests. |
+| Transactional email | No production email provider integration is confirmed in the inspected application code. | Select provider, verify sending domain and DNS records, create Arabic/English templates, process bounces, and add retries/observability. |
+| File storage | Review images are validated and written to `data/uploads/reviews`. | Move to private Azure Blob Storage or S3-compatible storage, use short-lived access URLs, enforce size/type limits, and define retention/deletion. |
+| Real-time | WebSocket and SSE are implemented in the Node process; messages are stored in SQLite. | Add shared pub/sub and distributed presence if multiple app instances are introduced. |
+| AI / Gemini | `@google/genai` dependency and `GEMINI_API_KEY` setting are present. | Confirm active feature call sites and user-facing behavior; add quotas, budgets, timeouts, privacy controls, and tests before enabling. |
+| Monitoring | No production error-monitoring provider is configured in this baseline. | Add Sentry or equivalent, structured logs, request IDs, alerting, and retention rules. |
 
-## Secrets and configuration
+## Secret handling
 
-- Store secrets in the hosting platform's secret manager, not in Git or frontend variables.
-- `VITE_GOOGLE_MAPS_API_KEY` is public in the browser bundle by design; restrict it by referrer and API scope. Never place server credentials in a `VITE_*` variable.
-- `SAL7LYY_JWT_SECRET` must be stable across restarts and at least 32 characters in production.
-- Keep payment provider credentials and webhook signing secrets server-side only.
-- Use separate credentials and callback URLs for development, staging, and production.
+- Store private credentials in the hosting provider's secret manager.
+- `VITE_*` values are embedded into browser assets and must never contain server secrets.
+- Google Maps browser keys are public; restrict them by HTTP referrer and enabled APIs.
+- Keep JWT, payment, SMS, email, and AI credentials server-side.
+- Use distinct development, staging, and production credentials and callback URLs.
+- Rotate exposed credentials and document rotation ownership.
+
+## Integration implementation standards
+
+Every provider adapter should define:
+
+1. A provider-neutral interface owned by the relevant application module.
+2. Typed request/response contracts and explicit timeout behavior.
+3. Idempotency for retried operations.
+4. Signature/authentication verification for inbound webhooks.
+5. Retry policy with bounded backoff and dead-letter/manual recovery where applicable.
+6. Structured logs with secrets and personal data redacted.
+7. Unit tests plus sandbox integration tests.
+8. Operational dashboards, alerts, and reconciliation procedures.
 
 ## Go-live blockers
 
-Do not advertise card/wallet payments, SMS delivery, transactional email, or horizontally scaled real-time as production-ready until the corresponding provider adapter, webhook/callback verification, integration tests, and operational monitoring have been completed.
+Do not advertise card/wallet payment, SMS delivery, transactional email, cloud file storage, AI capabilities, or horizontally scaled real-time as live until the relevant implementation, credentials, security checks, tests, and operational monitoring are complete.
